@@ -1,0 +1,51 @@
+{
+  "identifier": "demo_reset",
+  "title": "Demo: reset or set baseline",
+  "icon": "Github",
+  "description": "Self-service. Reset: main goes back to the demo-baseline tag, factory/* branches are deleted and their PRs closed. Set baseline: moves the demo-baseline tag to the current main.",
+  "nodes": [
+    {
+      "identifier": "trigger",
+      "title": "Demo reset",
+      "config": {
+        "type": "SELF_SERVE_TRIGGER",
+        "userInputs": {
+          "properties": {
+            "action": {
+              "title": "Action",
+              "type": "string",
+              "enum": ["reset", "set-baseline"],
+              "default": "reset"
+            }
+          },
+          "required": ["action"],
+          "order": ["action"]
+        },
+        "actionCardButtonText": "Run",
+        "executeActionButtonText": "Run",
+        "published": true
+      }
+    },
+    {
+      "identifier": "dispatch",
+      "title": "Dispatch demo-reset GitHub workflow",
+      "config": {
+        "type": "WEBHOOK",
+        "url": "https://api.github.com/repos/aaron-port/factory-demo/actions/workflows/demo-reset.yml/dispatches",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer {{ .secrets[\"GITHUB_TOKEN\"] }}",
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "ref": "main",
+          "inputs": { "action": "{{ .outputs.trigger.action }}" }
+        },
+        "synchronized": true,
+        "onFailure": "terminate"
+      }
+    }
+  ],
+  "connections": [{ "sourceIdentifier": "trigger", "targetIdentifier": "dispatch" }]
+}

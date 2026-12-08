@@ -21,7 +21,10 @@ function tick() {
     if (git('rev-parse', '--abbrev-ref', 'HEAD') !== BRANCH) return log(`not on ${BRANCH}, skipping`)
     if (git('status', '--porcelain', '--untracked-files=no')) return log('local changes present, not pulling')
     const before = git('rev-parse', 'HEAD')
-    git('merge', '--ff-only', `origin/${BRANCH}`)
+    let isFastForward = true
+    try { git('merge-base', '--is-ancestor', 'HEAD', `origin/${BRANCH}`) } catch { isFastForward = false }
+    if (!isFastForward) log(`origin/${BRANCH} was reset (force-push), resetting local to match`)
+    git(isFastForward ? 'merge' : 'reset', ...(isFastForward ? ['--ff-only'] : ['--hard']), `origin/${BRANCH}`)
     const changed = git('diff', '--name-only', before, 'HEAD').split('\n').filter(Boolean)
     log(`pulled ${before.slice(0, 7)} -> ${git('rev-parse', '--short', 'HEAD')} (${changed.length} file${changed.length === 1 ? '' : 's'}: ${changed.join(', ')})`)
     if (changed.includes('package.json') || changed.includes('package-lock.json')) {

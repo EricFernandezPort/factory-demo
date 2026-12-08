@@ -1,0 +1,45 @@
+name: demo-reset
+# Triggered from Port (self-service) or manually. Two actions:
+#   reset         main -> demo-baseline tag; delete factory/* branches; close open PRs
+#   set-baseline  move demo-baseline tag to the current main
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: reset | set-baseline
+        required: true
+        default: reset
+        type: choice
+        options: [reset, set-baseline]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set baseline to current main
+        if: inputs.action == 'set-baseline'
+        run: |
+          git tag -f demo-baseline origin/main
+          git push -f origin demo-baseline
+          echo "demo-baseline -> $(git rev-parse --short origin/main)"
+      - name: Reset to baseline
+        if: inputs.action == 'reset'
+        run: |
+          git rev-parse -q --verify refs/tags/demo-baseline >/dev/null || { echo "no demo-baseline tag"; exit 1; }
+          for pr in $(gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("factory/")) | .number'); do
+            gh pr close "$pr" --comment "Closed by demo-reset"
+          done
+          for b in $(git ls-remote --heads origin 'factory/*' | awk '{print $2}' | sed 's#refs/heads/##'); do
+            git push origin --delete "$b"
+          done
+          git push --force origin demo-baseline^{commit}:refs/heads/main
+          echo "main -> $(git rev-parse --short demo-baseline)"
