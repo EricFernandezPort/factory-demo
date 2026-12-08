@@ -1,0 +1,66 @@
+{
+  "identifier": "release_merge",
+  "title": "Factory release: merge PR",
+  "icon": "Github",
+  "description": "Release stage of the shop_free_shipping factory line. Merges the work item's branch factory/<work item> into main on GitHub, then reports the result to the factory.",
+  "nodes": [
+    {
+      "identifier": "trigger",
+      "title": "Factory stage trigger",
+      "config": {
+        "type": "SELF_SERVE_TRIGGER",
+        "userInputs": {
+          "properties": {
+            "work_item": { "title": "Work item", "type": "string" },
+            "stage_run": { "title": "Stage run", "type": "string" }
+          },
+          "required": ["work_item", "stage_run"],
+          "order": ["work_item", "stage_run"]
+        },
+        "published": true
+      }
+    },
+    {
+      "identifier": "merge",
+      "title": "Merge branch into main",
+      "config": {
+        "type": "WEBHOOK",
+        "url": "https://api.github.com/repos/aaron-port/factory-demo/merges",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer {{ .secrets[\"GITHUB_TOKEN\"] }}",
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "base": "main",
+          "head": "factory/{{ .outputs.trigger.work_item }}",
+          "commit_message": "Factory release for {{ .outputs.trigger.work_item }}"
+        },
+        "synchronized": true,
+        "onFailure": "terminate"
+      }
+    },
+    {
+      "identifier": "report",
+      "title": "Report success to the factory",
+      "config": {
+        "type": "WEBHOOK",
+        "url": "https://api.port.io/v1/factory/work-items/{{ .outputs.trigger.work_item }}/report",
+        "method": "POST",
+        "headers": { "Content-Type": "application/json" },
+        "body": {
+          "stage_run": "{{ .outputs.trigger.stage_run }}",
+          "outcome": "success",
+          "artifacts": {}
+        },
+        "synchronized": true,
+        "onFailure": "terminate"
+      }
+    }
+  ],
+  "connections": [
+    { "sourceIdentifier": "trigger", "targetIdentifier": "merge" },
+    { "sourceIdentifier": "merge", "targetIdentifier": "report" }
+  ]
+}
