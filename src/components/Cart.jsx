@@ -4,7 +4,7 @@ export default function Cart({ cart, setCart }) {
   const items = lineItems(cart)
 
   return (
-    <aside className="cart">
+    <aside className="cart" id="cart">
       <h2>Your cart</h2>
       {items.length === 0 && <p>Your cart is empty.</p>}
       {items.map(({ product, qty, total: lineTotal }) => (

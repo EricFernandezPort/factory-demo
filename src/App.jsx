@@ -13,9 +13,9 @@ export default function App() {
     <div className="app">
       <header className="header">
         <h1>Factory Shop</h1>
-        <div className="profile">
+        <a className="profile" href="#cart">
           👤 {user.name} · 🛒 {count}
-        </div>
+        </a>
       </header>
       <p className="promo">🚚 Free shipping on orders over $75</p>
       <main className="layout">
