@@ -15,3 +15,5 @@ button:hover { background: #eef1f5; }
 .qty { display: inline-flex; gap: 6px; align-items: center; }
 .total { font-weight: 700; }
 @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+
+.promo { margin: 0; padding: 8px 24px; background: #eef6ff; color: #1d4f91; font-size: 14px; text-align: center; }

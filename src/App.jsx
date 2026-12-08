@@ -17,6 +17,7 @@ export default function App() {
           👤 {user.name} · 🛒 {count}
         </div>
       </header>
+      <p className="promo">🚚 Free shipping on orders over $75</p>
       <main className="layout">
         <ProductGrid products={products} onAdd={(id) => setCart((c) => addToCart(c, id))} />
         <Cart cart={cart} setCart={setCart} />
