@@ -1,0 +1,26 @@
+import { useState } from 'react'
+import { products } from './data/products.js'
+import { user, initialCart } from './data/user.js'
+import { addToCart } from './cart.js'
+import ProductGrid from './components/ProductGrid.jsx'
+import Cart from './components/Cart.jsx'
+
+export default function App() {
+  const [cart, setCart] = useState(initialCart)
+  const count = cart.reduce((n, l) => n + l.qty, 0)
+
+  return (
+    <div className="app">
+      <header className="header">
+        <h1>Factory Shop</h1>
+        <div className="profile">
+          👤 {user.name} · 🛒 {count}
+        </div>
+      </header>
+      <main className="layout">
+        <ProductGrid products={products} onAdd={(id) => setCart((c) => addToCart(c, id))} />
+        <Cart cart={cart} setCart={setCart} />
+      </main>
+    </div>
+  )
+}
