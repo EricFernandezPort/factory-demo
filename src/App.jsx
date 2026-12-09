@@ -4,6 +4,7 @@ import { user, initialCart } from './data/user.js'
 import { addToCart } from './cart.js'
 import ProductGrid from './components/ProductGrid.jsx'
 import Cart from './components/Cart.jsx'
+import LiveBadge from './components/LiveBadge.jsx'
 
 export default function App() {
   const [cart, setCart] = useState(initialCart)
@@ -12,7 +13,10 @@ export default function App() {
   return (
     <div className="app">
       <header className="header">
-        <h1>Factory Shop</h1>
+        <div className="brand">
+          <h1>Factory Shop</h1>
+          <LiveBadge />
+        </div>
         <a className="profile" href="#cart">
           👤 {user.name} · 🛒 {count}
         </a>
