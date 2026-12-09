@@ -1,0 +1,50 @@
+{
+  "identifier": "test",
+  "title": "Factory test: run CI",
+  "icon": "Github",
+  "description": "Test stage of the shop_free_shipping factory line. Dispatches the ci.yml GitHub Action on factory/<work item>; the Action runs build and tests and reports the result to the factory.",
+  "nodes": [
+    {
+      "identifier": "trigger",
+      "title": "Factory stage trigger",
+      "config": {
+        "type": "SELF_SERVE_TRIGGER",
+        "userInputs": {
+          "properties": {
+            "work_item": { "title": "Work item", "type": "string" },
+            "stage_run": { "title": "Stage run", "type": "string" }
+          },
+          "required": ["work_item", "stage_run"],
+          "order": ["work_item", "stage_run"]
+        },
+        "published": true
+      }
+    },
+    {
+      "identifier": "dispatch",
+      "title": "Dispatch ci.yml",
+      "config": {
+        "type": "WEBHOOK",
+        "url": "https://api.github.com/repos/aaron-port/factory-demo/actions/workflows/ci.yml/dispatches",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer {{ .secrets[\"GITHUB_TOKEN\"] }}",
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "ref": "main",
+          "inputs": {
+            "work_item": "{{ .outputs.trigger.work_item }}",
+            "stage_run": "{{ .outputs.trigger.stage_run }}"
+          }
+        },
+        "synchronized": true,
+        "onFailure": "terminate"
+      }
+    }
+  ],
+  "connections": [
+    { "sourceIdentifier": "trigger", "targetIdentifier": "dispatch" }
+  ]
+}

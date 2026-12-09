@@ -1,0 +1,56 @@
+name: ci
+# Dispatched by the Port `test` workflow (Test stage of the shop_free_shipping factory line).
+# Runs the build and test suite on factory/<work_item>, then reports the outcome to the factory.
+on:
+  workflow_dispatch:
+    inputs:
+      work_item:
+        description: Factory work item id (e.g. wi-b1ce51f4)
+        required: true
+        type: string
+      stage_run:
+        description: Factory stage run id to report against
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      WORK_ITEM: ${{ inputs.work_item }}
+      STAGE_RUN: ${{ inputs.stage_run }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: factory/${{ inputs.work_item }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+      - name: Report to the factory
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PORT_CLIENT_ID: ${{ secrets.PORT_CLIENT_ID }}
+          PORT_CLIENT_SECRET: ${{ secrets.PORT_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          token=$(curl -sf -X POST https://api.port.io/v1/auth/access_token \
+            -H 'Content-Type: application/json' \
+            -d "$(jq -n --arg i "$PORT_CLIENT_ID" --arg s "$PORT_CLIENT_SECRET" '{clientId:$i,clientSecret:$s}')" \
+            | jq -r .accessToken)
+          if [ "$JOB_STATUS" = "success" ]; then outcome=success; else outcome=failure; fi
+          report="Build and \`npm test\` on \`factory/$WORK_ITEM\`: **$outcome**.\n\n[Actions run]($RUN_URL)"
+          curl -sf -X POST "https://api.port.io/v1/factory/work-items/$WORK_ITEM/report" \
+            -H "Authorization: Bearer $token" \
+            -H 'Content-Type: application/json' \
+            -d "$(jq -n --arg sr "$STAGE_RUN" --arg o "$outcome" --arg r "$(printf "$report")" \
+              '{stage_run:$sr,outcome:$o,artifacts:{test_report:$r}}')"
