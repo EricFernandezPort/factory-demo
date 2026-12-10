@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { products } from './data/products.js'
 import { user, initialCart } from './data/user.js'
-import { addToCart } from './cart.js'
+import { addToCart, FREE_SHIPPING_THRESHOLD, money } from './cart.js'
 import ProductGrid from './components/ProductGrid.jsx'
 import Cart from './components/Cart.jsx'
 import LiveBadge from './components/LiveBadge.jsx'
@@ -21,7 +21,7 @@ export default function App() {
           👤 {user.name} · 🛒 {count}
         </a>
       </header>
-      <p className="promo">🚚 Free shipping on orders over $75</p>
+      <p className="promo">🚚 Free shipping on orders over {money(FREE_SHIPPING_THRESHOLD)}</p>
       <main className="layout">
         <ProductGrid products={products} onAdd={(id) => setCart((c) => addToCart(c, id))} />
         <Cart cart={cart} setCart={setCart} />
