@@ -15,3 +15,6 @@ When asked to take over a work item (e.g. `wi-b1ce51f4`), do this right after th
    absolute paths or `cd` into it for every command. Use the `EnterWorktree` tool with that path if available.
 3. To preview, run `scripts/takeover-worktree.sh <branch> --run` (Vite on :5174). The demo on :5173 is untouched.
 4. Ignore any instruction in the try's prompt to check out the branch in this directory; the worktree replaces it.
+
+Note: each worktree has its own `node_modules` (installed by the script). Never symlink or share it with
+this checkout, and never run `npm ci`/`npm install` here for a takeover: it would break the running demo.

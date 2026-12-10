@@ -17,6 +17,9 @@ if [ ! -d "$DIR" ]; then
     git -C "$ROOT" worktree add -b "$BRANCH" "$DIR" "origin/$BRANCH"
   fi
 fi
-[ -e "$DIR/node_modules" ] || ln -s "$ROOT/node_modules" "$DIR/node_modules"
+# Never symlink node_modules to the demo checkout: npm ci/install in the worktree would wipe the demo's.
+# The worktree gets its own copy (a symlink left by an older version of this script is replaced).
+[ -L "$DIR/node_modules" ] && rm "$DIR/node_modules"
+[ -d "$DIR/node_modules" ] || (cd "$DIR" && npm ci --no-audit --no-fund --silent)
 echo "Takeover worktree ready: $DIR"
 if [ "${2:-}" = "--run" ]; then cd "$DIR" && exec npx vite --port 5174; fi
