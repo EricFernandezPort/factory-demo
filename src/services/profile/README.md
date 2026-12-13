@@ -5,7 +5,7 @@ Who is signed in, and their contact details and address. Holds PII.
 | | |
 |---|---|
 | Team | Identity |
-| Tier | **0, critical**. Every other service and the UI need to know who the user is; an outage blocks the whole shop. |
+| Tier | **Mission Critical (tier 0), critical**. Every other service and the UI need to know who the user is; an outage blocks the whole shop. |
 | Public API | `getCurrentUser()` from `index.js` |
 | Depends on | nothing |
 | Consumed by | `cart-service`, `shop-web` |

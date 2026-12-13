@@ -5,7 +5,7 @@ Turns a cart into money: line totals, subtotal, shipping and the free-shipping t
 | | |
 |---|---|
 | Team | Commerce |
-| Tier | 1 (a wrong price or fee is a revenue and trust problem) |
+| Tier | Customer facing, high criticality (a wrong price or fee is a revenue and trust problem) |
 | Public API | `lineItems`, `subtotal`, `shipping`, `total`, `freeShippingProgress`, `money`, `SHIPPING_FLAT`, `FREE_SHIPPING_THRESHOLD` from `index.js` |
 | Depends on | `catalog-service` (prices) |
 | Consumed by | `shop-web` |

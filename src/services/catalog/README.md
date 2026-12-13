@@ -5,7 +5,7 @@ Products and categories: what the shop sells and what it costs.
 | | |
 |---|---|
 | Team | Storefront |
-| Tier | 2 (degraded browsing, checkout unaffected) |
+| Tier | Customer facing, medium criticality (browsing degrades; an existing cart and checkout are unaffected) |
 | Public API | `listProducts()`, `getProduct(id)`, `listCategories()` from `index.js` |
 | Depends on | nothing |
 | Consumed by | `cart-service`, `pricing-service`, `shop-web` |

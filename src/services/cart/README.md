@@ -5,7 +5,7 @@ The signed-in user's cart: load it, add a product, change a quantity.
 | | |
 |---|---|
 | Team | Commerce |
-| Tier | 1 (no cart, no purchase) |
+| Tier | Customer facing, high criticality (no cart, no purchase) |
 | Public API | `loadCart()`, `addToCart(cart, productId)`, `setQty(cart, productId, qty)`, `itemCount(cart)` from `index.js` |
 | Depends on | `profile-service` (whose cart), `catalog-service` (does the product exist) |
 | Consumed by | `shop-web` |
