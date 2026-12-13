@@ -1,9 +1,12 @@
+import Label from '../design/Label.jsx'
+
 // Demo cue: the shop is connected to production.
 export default function LiveBadge() {
   return (
-    <div className="live-badge" role="status" aria-label="Connected to live production">
-      <span className="live-dot" aria-hidden="true" />
-      Live Production
-    </div>
+    <span role="status" aria-label="Connected to live production">
+      <Label hue="turquoise" dot>
+        Live production
+      </Label>
+    </span>
   )
 }

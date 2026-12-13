@@ -1,0 +1,14 @@
+// The Port glyph. Inline, so it needs no asset URL and works under any Pages sub-path.
+// Black or white only: it takes the text color of its container.
+export default function PortGlyph({ size = 24 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <path d="M7.71429 20.5717L18.045 20.5717L7.71429 10.2415V20.5717Z" fill="currentColor" />
+      <path
+        d="M7.7267 24.1493C7.89836 26.4624 9.82942 28.2857 12.1863 28.2857H28.2857V12.1863C28.2857 9.81509 26.4402 7.8749 24.1072 7.72376L24.1072 24.1493L7.7267 24.1493Z"
+        fill="currentColor"
+      />
+      <path d="M20.5295 7.71428L20.5295 17.9967L10.2466 7.71428H20.5295Z" fill="currentColor" />
+    </svg>
+  )
+}
