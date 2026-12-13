@@ -1,9 +1,40 @@
-# Factory Demo Shop
+# Port Shop
 
-A tiny local e-commerce app used as the target repo for a Port factory line demo.
+A tiny e-commerce app used as the target repo for a Port factory line demo. It looks like Port (the
+Anchor design system, light theme) and is split into small services so the Port catalog has real
+structure to model.
 
 - 16 hardcoded products, one permanent user (Alex Rivera), a cart pre-loaded with 2 items
 - Flat shipping of $7.99 (the free-shipping tracker is the feature the factory line will add)
+
+## Structure
+
+| Service | Team | Tier | Owns |
+|---|---|---|---|
+| `profile-service` | Identity | Mission Critical (tier 0) | the signed-in user, contact details and address (PII) |
+| `cart-service` | Commerce | Customer facing | the user's cart |
+| `pricing-service` | Commerce | Customer facing | line totals, shipping, the free-shipping tracker |
+| `catalog-service` | Storefront | Customer facing | products and categories |
+| `shop-web` | Storefront | Customer facing | the React UI in `src/` |
+
+```
+src/services/<name>/   index.js (the only public surface), tests, README with team, tier and contract
+src/design/            Port design system tokens and primitives (Button, Label, ProgressBar, glyph)
+src/components/        UI components; they render and call services, nothing else
+catalog/port-shop.json the Port catalog entities for all of the above
+```
+
+Services import each other only through `index.js`; `src/services/boundaries.test.js` enforces it
+and pins the dependency graph.
+
+## Port catalog
+
+`catalog/port-shop.json` records the entities in the Port catalog: three teams, the `Port Shop`
+domain, one `service` per row above, and one `api` per service. They use the existing `service`,
+`api`, `domain` and `_team` blueprints, no new ones, and link to the existing `factory-demo`
+repository entity. Identifiers are prefixed `port-shop-` because the org catalog is shared. Each
+service's `readme` property is its `README.md`. When you change a service's team, tier or
+dependencies, change the service README, `catalog/port-shop.json` and the Port entity together.
 
 ## Run
 

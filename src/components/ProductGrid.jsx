@@ -1,4 +1,4 @@
-import { money } from '../cart.js'
+import { money } from '../services/pricing/index.js'
 import Button from '../design/Button.jsx'
 import Label from '../design/Label.jsx'
 

@@ -1,13 +1,13 @@
+import { setQty } from '../services/cart/index.js'
 import {
   lineItems,
   subtotal,
   shipping,
   total,
-  setQty,
   money,
   freeShippingProgress,
   FREE_SHIPPING_THRESHOLD,
-} from '../cart.js'
+} from '../services/pricing/index.js'
 import Button from '../design/Button.jsx'
 import ProgressBar from '../design/ProgressBar.jsx'
 

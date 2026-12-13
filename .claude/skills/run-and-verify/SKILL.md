@@ -12,7 +12,7 @@ description: Install, build, test and smoke-check the shop app. Use in the Test 
    (shipping fee, free-shipping threshold, prices) that is written as a literal in more than one
    place under `src/` (code, JSX text, tests excluded). For example:
    `grep -rnE '\b75\b|7\.99' src --include=*.js --include=*.jsx | grep -v test`
-   Report each hit as `{"value": "<number>", "locations": ["src/a.js:12", "src/b.jsx:20"]}`
+   Ignore coordinates inside SVG `d="..."` paths (for example in `src/design/PortGlyph.jsx`). Report each hit as `{"value": "<number>", "locations": ["src/a.js:12", "src/b.jsx:20"]}`
    in the `duplicated_constants` artifact (JSON array). Use `[]` only if every constant is
    defined once and imported everywhere else. Do not fix them; report only.
 7. Put the commands and their results in the `test_report` artifact, and always report

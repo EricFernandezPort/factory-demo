@@ -1,0 +1,239 @@
+{
+  "_about": "The Port Shop slice of the Port catalog. Applied with upsert_entity (merge) to existing blueprints only; no new blueprints. Identifiers are prefixed port-shop- because the org catalog is shared. readme_from points at the file whose content is the service's readme property. github_repository links the existing 'factory-demo' repository entity.",
+  "entities": [
+    {
+      "blueprint": "_team",
+      "identifier": "port-shop-identity",
+      "title": "Port Shop Identity",
+      "properties": {
+        "description": "Owns who the shopper is: sign-in, profile and address data (PII). Runs profile-service, the shop's tier 0 service."
+      }
+    },
+    {
+      "blueprint": "_team",
+      "identifier": "port-shop-commerce",
+      "title": "Port Shop Commerce",
+      "properties": {
+        "description": "Owns how a shopper buys: the cart and what it costs (prices, shipping, free-shipping rules). Runs cart-service and pricing-service."
+      }
+    },
+    {
+      "blueprint": "_team",
+      "identifier": "port-shop-storefront",
+      "title": "Port Shop Storefront",
+      "properties": {
+        "description": "Owns what the shopper sees: the web app and the product catalog. Runs shop-web and catalog-service."
+      }
+    },
+    {
+      "blueprint": "domain",
+      "identifier": "port-shop",
+      "title": "Port Shop",
+      "properties": {}
+    },
+    {
+      "blueprint": "service",
+      "identifier": "port-shop-profile-service",
+      "title": "profile-service",
+      "team": [
+        "port-shop-identity"
+      ],
+      "properties": {
+        "tier": "Mission Critical",
+        "criticality": "critical",
+        "lifecycle": "Production",
+        "language": "Node",
+        "type": "Backend",
+        "url": "https://github.com/port-demo/factory-demo/tree/main/src/services/profile"
+      },
+      "readme_from": "src/services/profile/README.md",
+      "relations": {
+        "domain": "port-shop",
+        "depends_on": [],
+        "provides_api": [
+          "port-shop-profile-api"
+        ],
+        "consumes_api": [],
+        "github_repository": "factory-demo"
+      }
+    },
+    {
+      "blueprint": "service",
+      "identifier": "port-shop-catalog-service",
+      "title": "catalog-service",
+      "team": [
+        "port-shop-storefront"
+      ],
+      "properties": {
+        "tier": "Customer Facing",
+        "criticality": "medium",
+        "lifecycle": "Production",
+        "language": "Node",
+        "type": "Backend",
+        "url": "https://github.com/port-demo/factory-demo/tree/main/src/services/catalog"
+      },
+      "readme_from": "src/services/catalog/README.md",
+      "relations": {
+        "domain": "port-shop",
+        "depends_on": [],
+        "provides_api": [
+          "port-shop-catalog-api"
+        ],
+        "consumes_api": [],
+        "github_repository": "factory-demo"
+      }
+    },
+    {
+      "blueprint": "service",
+      "identifier": "port-shop-cart-service",
+      "title": "cart-service",
+      "team": [
+        "port-shop-commerce"
+      ],
+      "properties": {
+        "tier": "Customer Facing",
+        "criticality": "high",
+        "lifecycle": "Production",
+        "language": "Node",
+        "type": "Backend",
+        "url": "https://github.com/port-demo/factory-demo/tree/main/src/services/cart"
+      },
+      "readme_from": "src/services/cart/README.md",
+      "relations": {
+        "domain": "port-shop",
+        "depends_on": [
+          "port-shop-profile-service",
+          "port-shop-catalog-service"
+        ],
+        "provides_api": [
+          "port-shop-cart-api"
+        ],
+        "consumes_api": [
+          "port-shop-profile-api",
+          "port-shop-catalog-api"
+        ],
+        "github_repository": "factory-demo"
+      }
+    },
+    {
+      "blueprint": "service",
+      "identifier": "port-shop-pricing-service",
+      "title": "pricing-service",
+      "team": [
+        "port-shop-commerce"
+      ],
+      "properties": {
+        "tier": "Customer Facing",
+        "criticality": "high",
+        "lifecycle": "Production",
+        "language": "Node",
+        "type": "Backend",
+        "url": "https://github.com/port-demo/factory-demo/tree/main/src/services/pricing"
+      },
+      "readme_from": "src/services/pricing/README.md",
+      "relations": {
+        "domain": "port-shop",
+        "depends_on": [
+          "port-shop-catalog-service"
+        ],
+        "provides_api": [
+          "port-shop-pricing-api"
+        ],
+        "consumes_api": [
+          "port-shop-catalog-api"
+        ],
+        "github_repository": "factory-demo"
+      }
+    },
+    {
+      "blueprint": "service",
+      "identifier": "port-shop-shop-web",
+      "title": "shop-web",
+      "team": [
+        "port-shop-storefront"
+      ],
+      "properties": {
+        "tier": "Customer Facing",
+        "criticality": "high",
+        "lifecycle": "Production",
+        "language": "React",
+        "type": "Frontend",
+        "url": "https://github.com/port-demo/factory-demo/tree/main/src"
+      },
+      "readme_from": "src/README.md",
+      "relations": {
+        "domain": "port-shop",
+        "depends_on": [
+          "port-shop-profile-service",
+          "port-shop-catalog-service",
+          "port-shop-cart-service",
+          "port-shop-pricing-service"
+        ],
+        "provides_api": [],
+        "consumes_api": [
+          "port-shop-profile-api",
+          "port-shop-catalog-api",
+          "port-shop-cart-api",
+          "port-shop-pricing-api"
+        ],
+        "github_repository": "factory-demo"
+      }
+    },
+    {
+      "blueprint": "api",
+      "identifier": "port-shop-profile-api",
+      "title": "profile-service API",
+      "team": [
+        "port-shop-identity"
+      ],
+      "properties": {
+        "description": "getCurrentUser(): the signed-in user's id, name, email and address. Contains PII.",
+        "status": "Active",
+        "visibility": "Internal",
+        "pii_data_source": true
+      }
+    },
+    {
+      "blueprint": "api",
+      "identifier": "port-shop-catalog-api",
+      "title": "catalog-service API",
+      "team": [
+        "port-shop-storefront"
+      ],
+      "properties": {
+        "description": "listProducts(), getProduct(id), listCategories(): what the shop sells and what it costs.",
+        "status": "Active",
+        "visibility": "Internal",
+        "pii_data_source": false
+      }
+    },
+    {
+      "blueprint": "api",
+      "identifier": "port-shop-cart-api",
+      "title": "cart-service API",
+      "team": [
+        "port-shop-commerce"
+      ],
+      "properties": {
+        "description": "loadCart(), addToCart(cart, productId), setQty(cart, productId, qty), itemCount(cart): the signed-in user's cart. Lines hold product ids and quantities, never prices.",
+        "status": "Active",
+        "visibility": "Internal",
+        "pii_data_source": false
+      }
+    },
+    {
+      "blueprint": "api",
+      "identifier": "port-shop-pricing-api",
+      "title": "pricing-service API",
+      "team": [
+        "port-shop-commerce"
+      ],
+      "properties": {
+        "description": "lineItems, subtotal, shipping, total, freeShippingProgress, money: turns a cart into money. Flat $7.99 shipping, free at $75.00.",
+        "status": "Active",
+        "visibility": "Internal",
+        "pii_data_source": false
+      }
+    }
+  ]
+}
