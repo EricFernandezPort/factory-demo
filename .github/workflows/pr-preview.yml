@@ -76,11 +76,11 @@ jobs:
 
       - name: Publish pr-${{ env.PR }}/
         if: github.event.action != 'closed'
-        run: scripts/publish-preview.sh "pr-$PR" dist "Preview PR #$PR ($HEAD)"
+        run: scripts/publish-preview.sh "pr-$PR" dist "Preview PR $PR ($HEAD)"
 
       - name: Remove pr-${{ env.PR }}/
         if: github.event.action == 'closed' && github.event.pull_request.merged == false
-        run: scripts/publish-preview.sh "pr-$PR" "" "Remove preview of closed PR #$PR"
+        run: scripts/publish-preview.sh "pr-$PR" "" "Remove preview of closed PR $PR"
 
       - name: Comment on the PR
         if: github.event.action != 'closed'
