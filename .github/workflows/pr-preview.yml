@@ -11,12 +11,13 @@ name: pr-preview
 #   to the work item in Port as the preview_url artifact.
 # - PR closed without merging: removes pr-<number>/.
 # - Push to release/wi-XXXX (a merge): publishes it at release-wi-XXXX/.
+# - Push to main: publishes the baseline at main/ so it can be compared with a preview.
 # All previews share the gh-pages branch; scripts/publish-preview.sh retries so parallel runs don't collide.
 on:
   pull_request:
     types: [opened, reopened, synchronize, closed]
   push:
-    branches: ['release/**']
+    branches: ['main', 'release/**']
 
 permissions:
   contents: write
@@ -105,7 +106,7 @@ jobs:
         run: scripts/report-preview.sh "$WI" "${SITE_URL}pr-$PR/"
 
   release:
-    if: github.event_name == 'push' && !github.event.deleted
+    if: github.event_name == 'push' && !github.event.deleted && github.ref_name != 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -120,3 +121,19 @@ jobs:
           npx vite build --base "/factory-demo/$dir/"
           scripts/publish-preview.sh "$dir" dist "Publish $GITHUB_REF_NAME ($GITHUB_SHA)"
           echo "### Published ${SITE_URL}$dir/" >> "$GITHUB_STEP_SUMMARY"
+
+  main:
+    if: github.event_name == 'push' && github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build and publish main/
+        run: |
+          npm ci
+          npx vite build --base "/factory-demo/main/"
+          scripts/publish-preview.sh main dist "Publish main ($GITHUB_SHA)"
+          echo "### Published ${SITE_URL}main/" >> "$GITHUB_STEP_SUMMARY"
