@@ -1,4 +1,4 @@
-import { products } from './data/products.js'
+import { getProduct } from '../catalog/index.js'
 
 export const SHIPPING_FLAT = 7.99
 export const FREE_SHIPPING_THRESHOLD = 75
@@ -9,7 +9,7 @@ const toCents = (n) => Math.round(n * SCALE)
 
 export function lineItems(cart) {
   return cart.map(({ productId, qty }) => {
-    const product = products.find((p) => p.id === productId)
+    const product = getProduct(productId)
     return { product, qty, total: product.price * qty }
   })
 }
@@ -36,17 +36,6 @@ export function shipping(cart) {
 
 export function total(cart) {
   return subtotal(cart) + shipping(cart)
-}
-
-export function addToCart(cart, productId) {
-  const found = cart.find((l) => l.productId === productId)
-  if (found) return cart.map((l) => (l.productId === productId ? { ...l, qty: l.qty + 1 } : l))
-  return [...cart, { productId, qty: 1 }]
-}
-
-export function setQty(cart, productId, qty) {
-  if (qty <= 0) return cart.filter((l) => l.productId !== productId)
-  return cart.map((l) => (l.productId === productId ? { ...l, qty } : l))
 }
 
 export const money = (n) => `$${n.toFixed(2)}`
