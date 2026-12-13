@@ -2,7 +2,7 @@
   "identifier": "demo_reset",
   "title": "Demo: reset or set baseline",
   "icon": "Github",
-  "description": "Self-service. Reset: main goes back to the demo-baseline tag, factory/* branches are deleted and their PRs closed. Set baseline: moves the demo-baseline tag to the current main.",
+  "description": "Self-service. Reset with a work item: closes its PR, deletes factory/<wi> and release/<wi> and removes its previews, without touching anyone else's demo. Reset without a work item: cleans up every work item. Set baseline: moves the demo-baseline tag to the current main.",
   "nodes": [
     {
       "identifier": "trigger",
@@ -14,12 +14,25 @@
             "action": {
               "title": "Action",
               "type": "string",
-              "enum": ["reset", "set-baseline"],
+              "enum": [
+                "reset",
+                "set-baseline"
+              ],
               "default": "reset"
+            },
+            "work_item": {
+              "title": "Work item",
+              "type": "string",
+              "description": "e.g. wi-53e12fd0. Leave empty to reset every work item (interrupts everyone)."
             }
           },
-          "required": ["action"],
-          "order": ["action"]
+          "required": [
+            "action"
+          ],
+          "order": [
+            "action",
+            "work_item"
+          ]
         },
         "actionCardButtonText": "Run",
         "executeActionButtonText": "Run",
@@ -40,12 +53,20 @@
         },
         "body": {
           "ref": "main",
-          "inputs": { "action": "{{ .outputs.trigger.action }}" }
+          "inputs": {
+            "action": "{{ .outputs.trigger.action }}",
+            "work_item": "{{ .outputs.trigger.work_item // \"\" }}"
+          }
         },
         "synchronized": true,
         "onFailure": "terminate"
       }
     }
   ],
-  "connections": [{ "sourceIdentifier": "trigger", "targetIdentifier": "dispatch" }]
+  "connections": [
+    {
+      "sourceIdentifier": "trigger",
+      "targetIdentifier": "dispatch"
+    }
+  ]
 }

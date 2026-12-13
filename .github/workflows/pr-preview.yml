@@ -1,0 +1,122 @@
+name: pr-preview
+# Per-work-item previews on GitHub Pages (https://port-demo.github.io/factory-demo/), so many people can run the
+# factory line at once without touching each other:
+#
+#   main (the baseline, never changes)
+#    └─ release/wi-XXXX   created from main for each work item; the merge stage merges into it
+#        └─ factory/wi-XXXX → PR into release/wi-XXXX
+#
+# - PR opened into main from factory/wi-XXXX: creates release/wi-XXXX from main and retargets the PR to it.
+# - PR opened or pushed: builds the app, publishes it at pr-<number>/, comments the link on the PR and reports it
+#   to the work item in Port as the preview_url artifact.
+# - PR closed without merging: removes pr-<number>/.
+# - Push to release/wi-XXXX (a merge): publishes it at release-wi-XXXX/.
+# All previews share the gh-pages branch; scripts/publish-preview.sh retries so parallel runs don't collide.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+  push:
+    branches: ['release/**']
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  SITE_URL: https://port-demo.github.io/factory-demo/
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  pr:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      HEAD: ${{ github.event.pull_request.head.ref }}
+      BASE: ${{ github.event.pull_request.base.ref }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Work item from the branch
+        id: wi
+        run: |
+          wi=$(echo "$HEAD" | sed -nE 's#^factory/(wi-[A-Za-z0-9]+)$#\1#p')
+          echo "id=$wi" >> "$GITHUB_OUTPUT"
+          echo "work item: ${wi:-none}"
+
+      - name: Retarget the PR from main to release/<work item>
+        if: github.event.action == 'opened' && env.BASE == 'main' && steps.wi.outputs.id != ''
+        env:
+          WI: ${{ steps.wi.outputs.id }}
+        run: |
+          if ! gh api "repos/$GITHUB_REPOSITORY/branches/release/$WI" --silent 2>/dev/null; then
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/release/$WI" -f sha="$sha" --silent
+            echo "created release/$WI from main ($sha)"
+          fi
+          gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --base "release/$WI"
+
+      - uses: actions/setup-node@v5
+        if: github.event.action != 'closed'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build
+        if: github.event.action != 'closed'
+        run: |
+          npm ci
+          npx vite build --base "/factory-demo/pr-$PR/"
+
+      - name: Publish pr-${{ env.PR }}/
+        if: github.event.action != 'closed'
+        run: scripts/publish-preview.sh "pr-$PR" dist "Preview PR #$PR ($HEAD)"
+
+      - name: Remove pr-${{ env.PR }}/
+        if: github.event.action == 'closed' && github.event.pull_request.merged == false
+        run: scripts/publish-preview.sh "pr-$PR" "" "Remove preview of closed PR #$PR"
+
+      - name: Comment on the PR
+        if: github.event.action != 'closed'
+        run: |
+          url="${SITE_URL}pr-$PR/"
+          body=$(printf '<!-- factory-preview -->\n### 🔍 Preview\n\n%s\n\nBuilt from `%s` at %s. Updates on every push and goes live about a minute after the build.' "$url" "$HEAD" "${{ github.event.pull_request.head.sha }}")
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '[.[] | select(.body | startswith("<!-- factory-preview -->"))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" --silent
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" --silent
+          fi
+
+      - name: Report the preview to the Port work item
+        if: github.event.action != 'closed' && steps.wi.outputs.id != ''
+        continue-on-error: true
+        env:
+          WI: ${{ steps.wi.outputs.id }}
+          PORT_CLIENT_ID: ${{ secrets.PORT_CLIENT_ID }}
+          PORT_CLIENT_SECRET: ${{ secrets.PORT_CLIENT_SECRET }}
+        run: scripts/report-preview.sh "$WI" "${SITE_URL}pr-$PR/"
+
+  release:
+    if: github.event_name == 'push' && !github.event.deleted
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build and publish
+        run: |
+          dir="release-${GITHUB_REF_NAME#release/}"
+          npm ci
+          npx vite build --base "/factory-demo/$dir/"
+          scripts/publish-preview.sh "$dir" dist "Publish $GITHUB_REF_NAME ($GITHUB_SHA)"
+          echo "### Published ${SITE_URL}$dir/" >> "$GITHUB_STEP_SUMMARY"

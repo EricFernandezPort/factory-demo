@@ -1,7 +1,11 @@
 name: demo-reset
-# Triggered from Port (self-service) or manually. Two actions:
-#   reset         main -> demo-baseline tag; delete factory/* branches; close open PRs
-#   set-baseline  move demo-baseline tag to the current main
+# Triggered from Port (self-service) or manually.
+#   reset         with work_item: cleans up only that work item, so other people's demos keep running:
+#                 closes its PR, deletes factory/<wi> and release/<wi>, and removes its previews.
+#   reset         without work_item: cleans up every work item (all factory/* and release/* branches, their PRs
+#                 and all previews). Interrupts everyone; use it only when nobody is demoing.
+#   set-baseline  moves the demo-baseline tag to the current main.
+# main is the baseline and never changes, so no reset touches it.
 on:
   workflow_dispatch:
     inputs:
@@ -11,6 +15,10 @@ on:
         default: reset
         type: choice
         options: [reset, set-baseline]
+      work_item:
+        description: Work item to reset (e.g. wi-53e12fd0). Empty resets every work item.
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -21,25 +29,47 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
+      WI: ${{ inputs.work_item }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+
       - name: Set baseline to current main
         if: inputs.action == 'set-baseline'
         run: |
           git tag -f demo-baseline origin/main
           git push -f origin demo-baseline
           echo "demo-baseline -> $(git rev-parse --short origin/main)"
-      - name: Reset to baseline
+
+      - name: Reset
         if: inputs.action == 'reset'
         run: |
-          git rev-parse -q --verify refs/tags/demo-baseline >/dev/null || { echo "no demo-baseline tag"; exit 1; }
-          for pr in $(gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("factory/")) | .number'); do
-            gh pr close "$pr" --comment "Closed by demo-reset"
+          set -euo pipefail
+          if [ -n "$WI" ]; then
+            [[ "$WI" =~ ^wi-[A-Za-z0-9]+$ ]] || { echo "bad work item: $WI"; exit 1; }
+            branches="factory/$WI release/$WI"
+          else
+            branches=$(git ls-remote --heads origin 'factory/*' 'release/*' | awk '{print $2}' | sed 's#refs/heads/##')
+          fi
+          echo "branches: ${branches:-none}"
+
+          dirs=""
+          for b in $branches; do
+            for pr in $(gh pr list --state all --head "$b" --json number --jq '.[].number'); do
+              dirs="$dirs pr-$pr"
+              if [ "$(gh pr view "$pr" --json state --jq .state)" = OPEN ]; then
+                gh pr close "$pr" --comment "Closed by demo-reset"
+              fi
+            done
+            case "$b" in release/*) dirs="$dirs release-${b#release/}" ;; esac
+            git push origin --delete "$b" 2>/dev/null && echo "deleted $b" || echo "no branch $b"
           done
-          for b in $(git ls-remote --heads origin 'factory/*' | awk '{print $2}' | sed 's#refs/heads/##'); do
-            git push origin --delete "$b"
+
+          if [ -z "$WI" ]; then
+            git fetch -q --depth=1 origin gh-pages
+            dirs=$(git ls-tree -d --name-only FETCH_HEAD | grep -E '^(pr|release)-' || true)
+          fi
+          for d in $dirs; do
+            scripts/publish-preview.sh "$d" "" "demo-reset: remove $d"
           done
-          git push --force origin demo-baseline^{commit}:refs/heads/main
-          echo "main -> $(git rev-parse --short demo-baseline)"
