@@ -1,5 +1,5 @@
 name: ci
-# Dispatched by the Port `test` workflow (Test stage of the shop_free_shipping factory line).
+# Dispatched by the Port `test` workflow (Test stage of the idea_to_production factory line).
 # Runs the build and test suite on factory/<work_item>, then reports the outcome to the factory.
 on:
   workflow_dispatch:

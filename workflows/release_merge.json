@@ -2,7 +2,7 @@
   "identifier": "release_merge",
   "title": "Factory release: merge PR",
   "icon": "Github",
-  "description": "Release stage of the shop_free_shipping factory line. Merges the work item's branch factory/<work item> into main on GitHub, then reports the result to the factory.",
+  "description": "Release stage of the idea_to_production factory line. Merges the work item's branch factory/<work item> into main on GitHub, then reports the result to the factory.",
   "nodes": [
     {
       "identifier": "trigger",
@@ -25,7 +25,7 @@
       "title": "Merge branch into main",
       "config": {
         "type": "WEBHOOK",
-        "url": "https://api.github.com/repos/aaron-port/factory-demo/merges",
+        "url": "https://api.github.com/repos/port-demo/factory-demo/merges",
         "method": "POST",
         "headers": {
           "Authorization": "Bearer {{ .secrets[\"GITHUB_TOKEN\"] }}",

@@ -31,7 +31,7 @@
       "title": "Dispatch demo-reset GitHub workflow",
       "config": {
         "type": "WEBHOOK",
-        "url": "https://api.github.com/repos/aaron-port/factory-demo/actions/workflows/demo-reset.yml/dispatches",
+        "url": "https://api.github.com/repos/port-demo/factory-demo/actions/workflows/demo-reset.yml/dispatches",
         "method": "POST",
         "headers": {
           "Authorization": "Bearer {{ .secrets[\"GITHUB_TOKEN\"] }}",

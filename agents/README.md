@@ -12,7 +12,7 @@ then give the IDs to the Port stage config (`executor_settings.agent_id` / `envi
 ## Environment (create once, shared by all three)
 
 - Node 20+ and npm available
-- Repo mounted: `https://github.com/aaron-port/factory-demo` (the Port stage also passes it via
+- Repo mounted: `https://github.com/port-demo/factory-demo` (the Port stage also passes it via
   `session.resources` as a `github_repository`)
 - Network access to npm and github.com
 
