@@ -1,16 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  subtotal,
-  shipping,
-  total,
-  addToCart,
-  setQty,
-  freeShippingProgress,
-  SHIPPING_FLAT,
-  FREE_SHIPPING_THRESHOLD,
-} from './cart.js'
-import { initialCart } from './data/user.js'
+import { subtotal, shipping, total, freeShippingProgress, SHIPPING_FLAT, FREE_SHIPPING_THRESHOLD } from './index.js'
+import { loadCart, setQty } from '../cart/index.js'
+
+const initialCart = loadCart()
 
 test('starting cart subtotal', () => {
   assert.equal(subtotal(initialCart), 14.0 + 2 * 12.5)
@@ -23,15 +16,6 @@ test('shipping is flat when cart has items, zero when empty', () => {
 
 test('total = subtotal + shipping', () => {
   assert.equal(total(initialCart), subtotal(initialCart) + SHIPPING_FLAT)
-})
-
-test('addToCart increments existing and appends new', () => {
-  assert.equal(addToCart(initialCart, 6).find((l) => l.productId === 6).qty, 2)
-  assert.equal(addToCart(initialCart, 1).length, 3)
-})
-
-test('setQty removes line at zero', () => {
-  assert.equal(setQty(initialCart, 6, 0).some((l) => l.productId === 6), false)
 })
 
 // Product prices: 1=54.00, 5=12.50, 6=14.00, 7=9.99, 9=11.00, 14=89.00, 15=5.00
