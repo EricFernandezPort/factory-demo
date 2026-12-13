@@ -2,7 +2,7 @@
   "identifier": "test",
   "title": "Factory test: run CI",
   "icon": "Github",
-  "description": "Test stage of the shop_free_shipping factory line. Dispatches the ci.yml GitHub Action on factory/<work item>; the Action runs build and tests and reports the result to the factory.",
+  "description": "Test stage of the idea_to_production factory line. Dispatches the ci.yml GitHub Action on factory/<work item>; the Action runs build and tests and reports the result to the factory.",
   "nodes": [
     {
       "identifier": "trigger",
@@ -25,7 +25,7 @@
       "title": "Dispatch ci.yml",
       "config": {
         "type": "WEBHOOK",
-        "url": "https://api.github.com/repos/aaron-port/factory-demo/actions/workflows/ci.yml/dispatches",
+        "url": "https://api.github.com/repos/port-demo/factory-demo/actions/workflows/ci.yml/dispatches",
         "method": "POST",
         "headers": {
           "Authorization": "Bearer {{ .secrets[\"GITHUB_TOKEN\"] }}",
