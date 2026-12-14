@@ -1,6 +1,7 @@
 import { money } from '../services/pricing/index.js'
 import Button from '../design/Button.jsx'
 import Label from '../design/Label.jsx'
+import ProductImage from './ProductImage.jsx'
 
 // One hue per category. Hues come from the design system's categorical palette.
 const CATEGORY_HUE = {
@@ -15,15 +16,6 @@ const CATEGORY_HUE = {
   Accessories: 'brown',
 }
 
-// Placeholder art until real product images exist: the name's initials on the category tint.
-const initials = (name) =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-
 export default function ProductGrid({ products, onAdd }) {
   return (
     <section>
@@ -36,9 +28,7 @@ export default function ProductGrid({ products, onAdd }) {
           const hue = CATEGORY_HUE[p.category] ?? 'grey'
           return (
             <article className="ds-card card" key={p.id}>
-              <div className="tile" aria-hidden="true" style={{ background: `var(--anchor-${hue}-low)`, color: `var(--anchor-${hue}-high)` }}>
-                {initials(p.name)}
-              </div>
+              <ProductImage product={p} />
               <div className="card-body">
                 <Label hue={hue}>{p.category}</Label>
                 <h3 title={p.name}>{p.name}</h3>
