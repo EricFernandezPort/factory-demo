@@ -10,6 +10,7 @@ import {
 } from '../services/pricing/index.js'
 import Button from '../design/Button.jsx'
 import ProgressBar from '../design/ProgressBar.jsx'
+import ProductImage from './ProductImage.jsx'
 
 export default function Cart({ cart, setCart }) {
   const items = lineItems(cart)
@@ -21,7 +22,10 @@ export default function Cart({ cart, setCart }) {
       {items.length === 0 && <p className="cart-empty">Your cart is empty.</p>}
       {items.map(({ product, qty, total: lineTotal }) => (
         <div className="line" key={product.id}>
-          <span>{product.name}</span>
+          <span className="line-name">
+            <ProductImage product={product} className="thumb" />
+            <span>{product.name}</span>
+          </span>
           <span className="qty">
             <Button size="small" iconOnly aria-label={`Remove one ${product.name}`} onClick={() => setCart(setQty(cart, product.id, qty - 1))}>
               −
