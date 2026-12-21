@@ -1,6 +1,6 @@
 ---
 name: reproduce-and-rca
-description: Reproduce a triaged shop bug with a failing regression test and write its root cause. Use in the Reproduce and RCA stage of the bug line.
+description: Commit one failing node:test regression test for a triaged Port Shop bug on its bugfix/<work item> branch and write the root cause as work item artifacts. Use in the Reproduce and RCA stage of the shop bug line. Never fixes the bug.
 ---
 
 Input: the triage artifacts in the work item (`scope`, `expected`, `actual`, `suspected_service`).
