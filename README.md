@@ -43,6 +43,18 @@ npm install
 npm run dev   # http://localhost:5173, hot reloads on every change in src/
 ```
 
+### Health check
+
+`GET /health` returns `200` with `{"status":"ok"}` (`Content-Type: application/json`), from `npm run dev` and `vite preview`:
+
+```
+curl http://localhost:5173/health   # {"status":"ok"}
+```
+
+It follows Vite's `base`, so under a sub-path it is `<base>health` (pass the same `--base` to `vite preview`). `HEAD` works, other methods get `405`.
+The app is otherwise static (no backend), so a static host such as GitHub Pages cannot run the handler: `vite build`
+emits the same body as `dist/health.json` (e.g. `/pr-<number>/health.json`). The code is in `server/health.js`.
+
 ## Follow main (demo mode)
 
 `npm run dev:sync` runs Vite and polls `origin/main` every 5s. When the factory line merges a PR,
