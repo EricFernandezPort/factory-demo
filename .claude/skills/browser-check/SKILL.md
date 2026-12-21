@@ -34,6 +34,28 @@ await browser.close()
 
 Read values with `innerText()`; compare numbers after stripping `$`. Click, wait for the UI to update, then read again.
 
+## Screenshots
+Take a screenshot of what each check shows, as evidence for the report. Save them outside the repo as PNG, for example
+`/tmp/shots/<check>-release.png` and `/tmp/shots/<check>-buggy.png`:
+
+```js
+await page.screenshot({ path: '/tmp/shots/cart-release.png' })               // the viewport
+await page.locator('#cart').screenshot({ path: '/tmp/shots/cart-release.png' }) // or just the part you checked
+```
+
+Take the shot after the UI has updated and before you read the value you report. Keep it to one shot per check and
+side (release and `/buggy/`), at most about 8 in total; each must be under 10 MB.
+
+Upload each one with the Port MCP and embed it in the report:
+1. `wc -c < /tmp/shots/<file>.png` for the exact size, then call `create_markdown_image_upload` with `filename`
+   (the path), `contentType` `image/png` and `size`.
+2. Run the returned `curlCommand` from `bash`. It uploads straight to storage.
+3. Call `finalize_markdown_image_upload` with the returned `key` and `name` and an `altText` that says what the shot
+   shows (for example `Cart after one click on Add, release preview`). It returns a ready `markdown` snippet.
+4. Paste the snippet under the matching check in `verification_report`.
+
+If an upload fails, say so in the report and keep going; a missing screenshot never turns a FAIL into a PASS or the reverse.
+
 ## Rules
 - The site is static and has no network calls to fake. Reload between checks so each starts from the seeded cart.
 - Run each check against both the release preview and `/buggy/` (the baseline): the first proves the fix, the second proves

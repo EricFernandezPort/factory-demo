@@ -12,8 +12,10 @@ Input: `release_url`, `repro_steps`, `scope` and `out_of_scope` from earlier sta
    that is NOT listed in `out_of_scope`.
 4. Scope check: compare `/buggy/` (same site, `buggy/` instead of `release-<work item>/`) with the release for each
    `out_of_scope` item. They should still behave as before. A fix that changed them went beyond its scope; report it.
-5. Report artifacts: `verified` (true only if every problem in scope is fixed, the sanity pass is clean and the scope check
-   holds) and `verification_report` (markdown: one line per check, with PASS or FAIL). Report outcome `success` if
+5. Screenshots: take a screenshot for each check on the release preview, and on `/buggy/` for the scope checks, and
+   embed them in the report next to the line they support. `browser-check` shows how to take and upload them.
+6. Report artifacts: `verified` (true only if every problem in scope is fixed, the sanity pass is clean and the scope check
+   holds) and `verification_report` (markdown: one line per check, with PASS or FAIL, each followed by its screenshot). Report outcome `success` if
    `verified` is true; otherwise outcome `failed` with the failing checks as the reason.
 
 Do the browser work with the `browser-check` skill (Playwright and Chromium are preinstalled). Load it with `load_skill`
